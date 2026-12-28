@@ -16,8 +16,8 @@
         <p class="subtitle">手动输入当前桌面，快速判断选骰、重投、连击与结算时机。</p>
       </div>
       <div class="topbar-badge">
-        <strong>本地运行</strong>
-        <span>无需联网 · 数据来自你的调研笔记</span>
+        <strong>本地运行 · <a href="./更新说明.html" target="_blank" rel="noopener">2026-12-28 更新说明</a></strong>
+        <span>无需联网 · 计分依据笔记与实战录像</span>
       </div>
     </header>
 
@@ -34,7 +34,7 @@
           <div>
             <span class="section-kicker">ROLL ADVISOR</span>
             <h2>现在这一掷该怎么选？</h2>
-            <p>输入屏幕上最终显示的点数，亮框标出建议选取的方块。切换徽记或天气会自动重算。</p>
+            <p>填游戏左上角的命运等级。切换对手或难度会重置血量与回合，保留你的等级。首次挑战可一键套用首战等级。</p>
           </div>
           <div class="rule-chip" id="single-rule"></div>
         </div>
@@ -51,6 +51,10 @@
 
             <div class="field-grid two">
               <label>
+                <span>我的命运等级</span>
+                <select id="fate-level"></select>
+              </label>
+              <label>
                 <span>玩家徽记</span>
                 <select id="badge">
                   <option value="fate">命运徽记（白板）</option>
@@ -63,32 +67,69 @@
                 </select>
               </label>
               <label>
-                <span>命运等级</span>
-                <select id="fate-level">
-                  <option value="1">1 · 1800生命</option>
-                  <option value="2">2 · 2500生命</option>
-                  <option value="3">3 · 3500生命</option>
-                  <option value="4">4 · 4250生命</option>
-                  <option value="5">5 · 5000生命</option>
-                  <option value="6" selected>6 · 5750生命</option>
-                  <option value="7">7 · 6500生命</option>
-                </select>
+                <span id="player-hp-label">我的当前生命</span>
+                <input id="player-hp" type="number" min="1" step="1">
+              </label>
+              <div class="profile-note" id="profile-note"></div>
+            </div>
+
+            <div class="advanced-box match-box">
+              <div class="field-grid two">
+                <label>
+                  <span>对手 / 所在章节</span>
+                  <select id="opponent"><option value="" selected>手动设置</option></select>
+                </label>
+                <label id="difficulty-field" hidden>
+                  <span>难度</span>
+                  <select id="difficulty">
+                    <option value="easy">简单</option>
+                    <option value="hard">困难</option>
+                  </select>
+                </label>
+                <label>
+                  <span>特殊效果（天气）</span>
+                  <select id="weather"></select>
+                </label>
+                <label id="tube-field" hidden>
+                  <span>对手当前生命阶段</span>
+                  <select id="weather-tube">
+                    <option value="1">第 1 管</option>
+                    <option value="2">第 2 管</option>
+                    <option value="3">第 3 管</option>
+                  </select>
+                </label>
+              </div>
+              <div id="match-info" class="match-info"></div>
+              <button type="button" class="ghost-button" id="first-match" hidden></button>
+              <p id="weather-description" aria-live="polite"></p>
+            </div>
+
+            <div class="field-grid two">
+              <label>
+                <span>对手当前管剩余生命</span>
+                <input id="enemy-hp" type="number" min="1" step="1" value="1800">
               </label>
               <label>
                 <span>本次投掷前累计分数</span>
                 <input id="turn-score" type="number" min="0" step="1" value="0">
               </label>
-              <label>
-                <span>对手当前阶段生命</span>
-                <input id="enemy-hp" type="number" min="1" step="1" value="1800">
+              <label data-weather="law4 law7 law9 balance14">
+                <span>对手本管生命上限</span>
+                <input id="enemy-max-hp" type="number" min="1" step="1" value="1800">
+              </label>
+              <label data-weather="abundance12 law1 law4 law11 balance3 balance8">
+                <span>整场第几回合</span>
+                <input id="weather-turn" type="number" min="1" step="1" value="1">
               </label>
               <label>
-                <span>本回合已投掷次数</span>
+                <span>本回合第几掷</span>
                 <input id="roll-count" type="number" min="1" max="99" step="1" value="1">
               </label>
               <label>
                 <span>本次桌面方块数</span>
                 <select id="dice-count">
+                  <option value="8">8枚</option>
+                  <option value="7">7枚</option>
                   <option value="6" selected>6枚</option>
                   <option value="5">5枚</option>
                   <option value="4">4枚</option>
@@ -97,29 +138,33 @@
                   <option value="1">1枚</option>
                 </select>
               </label>
-              <label>
-                <span>天气</span>
-                <select id="weather">
-                  <option value="normal" selected>无特殊修正</option>
-                  <option value="abundance12">丰饶·XII（曼弗雷德）</option>
-                  <option value="abundance9">丰饶·IX（首投一枚变5）</option>
-                  <option value="balance1">衡平·I（单点强化）</option>
-                  <option value="tilt2">倾覆·II（无连击不能击杀）</option>
-                  <option value="burn1">焚燃·I（空掷受500伤）</option>
-                  <option value="law1">律令·I（4回合后失败）</option>
-                </select>
+              <label data-weather="abundance7">
+                <span>本回合持有总数（含已选）</span>
+                <select id="pool"><option value="6">6 枚</option><option value="7">7 枚</option><option value="8">8 枚</option></select>
               </label>
-              <label data-weather="abundance12 law1">
-                <span>当前第几回合</span>
-                <input id="weather-turn" type="number" min="1" step="1" value="1">
+              <label data-weather="abundance6">
+                <span>本回合此前成功选取次数</span>
+                <input id="picks-before" type="number" min="0" value="0">
               </label>
-              <label data-weather="abundance12">
-                <span>丰饶·XII 已生效阶段</span>
-                <select id="weather-tube">
-                  <option value="1">阶段一 · 前两回合减分</option>
-                  <option value="2">阶段二 · 连击回血</option>
-                  <option value="3">阶段三 · 第四掷加分</option>
-                </select>
+              <label data-weather="balance10" id="prior-field">
+                <span>本回合此前选过的点数</span>
+                <input id="prior-faces" inputmode="numeric" placeholder="如 125，不重复计数">
+              </label>
+              <label data-weather="tilt5">
+                <span>被标记的方块（从左到右）</span>
+                <select id="penalty-die"><option value="0">不在桌面 / 未指定</option></select>
+              </label>
+              <label data-weather="balance5 law9">
+                <span>本次另有回血（已发生的不填）</span>
+                <input id="heal-amount" type="number" min="0" value="0">
+              </label>
+              <label class="check-field" data-weather="abundance1 abundance2 abundance10">
+                <input id="first-spent" type="checkbox">
+                <span>本回合首次加分已触发</span>
+              </label>
+              <label class="check-field" data-weather="balance8">
+                <input id="bust-spent" type="checkbox">
+                <span>本回合已触发空掷效果</span>
               </label>
               <label class="check-field">
                 <input id="has-combo" type="checkbox">
@@ -162,7 +207,7 @@
                 </label>
                 <label data-badge="ensemble">
                   <span>四连顺子基础分（可选）</span>
-                  <input id="four-score" type="number" min="1" placeholder="未填按 500 估算">
+                  <input id="four-score" type="number" min="1" placeholder="默认 750，填写可覆盖">
                 </label>
                 <label class="check-field" data-badge="everlight">
                   <input id="pure-gold-ready" type="checkbox">
@@ -224,7 +269,7 @@
                 <thead><tr><th>重投数量</th><th>空掷概率</th><th>建议</th></tr></thead>
                 <tbody id="risk-rows"></tbody>
               </table>
-              <p class="small-callout">按首选方案选取后的徽记状态计算。假设每枚方块独立且六面等概率，未计特殊方块和收藏品的保底或偏置。</p>
+              <p class="small-callout">按首选方案选取后的徽记状态和当前特殊效果计算单次空掷率。假设改点前每枚方块独立且六面等概率，未计特殊方块和收藏品的保底或偏置。</p>
             </div>
           </section>
         </div>
@@ -237,7 +282,7 @@
             <h2>六套徽记配装</h2>
             <p>点击“使用此徽记”切回投掷建议。特殊方块和收藏品供配装参考，请按本次投掷填写流派状态。</p>
           </div>
-          <div class="rule-chip">每套：1枚徽记 · 6枚方块 · 最多3件收藏品</div>
+          <div class="rule-chip" id="build-slots"></div>
         </div>
         <div class="build-grid" id="build-grid"></div>
       </section>
@@ -247,7 +292,7 @@
           <div>
             <span class="section-kicker">MANFRED ENCOUNTER</span>
             <h2>曼弗雷德终战计算器</h2>
-            <p>每管满血 1800。按已生效的最高天气阶段计算叠加效果，默认随血条推进，请以战局图标为准。</p>
+            <p>每管满血 1800。按本次投掷时对手的血条选择阶段，天气效果叠加。前两回合的减分按整场回合数计算。</p>
           </div>
           <div class="boss-alert">不要把打空一管血当成胜利</div>
         </div>
@@ -268,7 +313,8 @@
               <label><span>本次新增分数（不含第四掷奖励）</span><input id="boss-add-score" type="number" min="0" value="1800"></label>
               <label><span>本次直伤与结算额外伤害</span><input id="boss-direct" type="number" min="0" value="0"></label>
               <label><span>本次选取后剩余可重投数</span><select id="boss-left-dice"><option value="0">0枚（全选）</option><option value="1">1枚</option><option value="2">2枚</option><option value="3">3枚</option><option value="4" selected>4枚</option><option value="5">5枚</option></select></label>
-              <label><span>玩家当前生命</span><input id="boss-player-hp" type="number" min="1" value="5750"></label>
+              <label><span>我的命运等级（与投掷建议同步）</span><select id="boss-level"></select></label>
+              <label><span id="boss-player-hp-label">我的当前生命</span><input id="boss-player-hp" type="number" min="1"></label>
               <label class="check-field boss-check"><input id="boss-combo" type="checkbox"><span>对比全选重投时的连击回血</span></label>
             </div>
             <div class="button-row">
@@ -279,9 +325,9 @@
           <section class="card boss-result" id="boss-result" aria-live="polite"></section>
         </div>
         <div class="boss-tips">
-          <div class="tip-card"><b>第1～2回合</b><span>结算伤害 ×0.7。要打掉一管1800血，累计分数至少约2572。</span></div>
-          <div class="tip-card"><b>第2阶段</b><span>连击会恢复500生命，连击收益高，但对手也享受天气效果。</span></div>
-          <div class="tip-card"><b>第3阶段</b><span>每回合第4次投掷获得300分，拖延会给曼弗雷德更多爆发机会。</span></div>
+          <div class="tip-card"><b>第 1～2 回合</b><span>扣除总分的 30%，扣除量向下取整。无额外伤害时，打掉 1800 生命至少需要 2571 分。</span></div>
+          <div class="tip-card"><b>第 2 管起</b><span>全选并重投触发连击，恢复 500 生命。第 3 管仍可回血，对手也享受天气效果。</span></div>
+          <div class="tip-card"><b>第 3 管</b><span>每回合第 4 次投掷获得 300 分，计算器会自动加一次。</span></div>
         </div>
       </section>
 
@@ -290,22 +336,22 @@
           <div>
             <span class="section-kicker">FIELD NOTES</span>
             <h2>开荒路线与获得来源</h2>
-            <p>先打挑战赛提升命运等级，再补困难关卡。这里保留了调研文件里最常用的速通路线和关键装备来源。</p>
+            <p>前六场挑战赛首胜各升一级。常规赛的简单、困难仅影响对手和奖励，不提升自己的命运等级。</p>
           </div>
-          <div class="rule-chip">推荐目标：先升到命运等级6</div>
+          <div class="rule-chip">6 级徽记满级 · 7 级挑战曼弗雷德</div>
         </div>
         <div class="route-layout">
           <section class="card route-card">
             <div class="card-heading compact"><div><span class="section-kicker">ROUTE</span><h3>推荐开荒顺序</h3></div></div>
             <ol class="route-list">
-              <li><b>艾莉盖特·简单</b><span>获得深岩徽记、暗绿方块</span></li>
-              <li><b>布里吉特·简单</b><span>获得聚响徽记、暗金方块</span></li>
-              <li><b>安布罗司·简单</b><span>获得灵药徽记、桂冠方块</span></li>
-              <li><b>米米·困难 / 威吉老妈·困难</b><span>补乌木、橙红、旧闹钟</span></li>
+              <li><b>挑战赛 I · 艾莉盖特</b><span>获得深岩徽记、暗绿方块</span></li>
+              <li><b>挑战赛 II · 布里吉特</b><span>获得聚响徽记、暗金方块</span></li>
+              <li><b>挑战赛 III · 安布罗司</b><span>获得灵药徽记、桂冠方块</span></li>
+              <li><b>米米 / 威吉老妈</b><span>简单首胜拿乌木、橙红、旧闹钟；直接打赢困难可一并领取简单奖励。</span></li>
               <li><b>冷漠的杰西卡·简单</b><span>获得两枚黑曜方块</span></li>
-              <li><b>布兰登·简单</b><span>获得共舞徽记、星痕方块</span></li>
-              <li><b>乔伊斯·简单</b><span>获得热焰徽记、熔浆方块</span></li>
-              <li><b>华宴侍者·简单</b><span>获得不夜徽记、纯金方块</span></li>
+              <li><b>挑战赛 IV · 布兰登</b><span>获得共舞徽记、星痕方块</span></li>
+              <li><b>挑战赛 V · 乔伊斯</b><span>获得热焰徽记、熔浆方块</span></li>
+              <li><b>挑战赛 VI · 华宴侍者</b><span>获得不夜徽记、纯金方块</span></li>
               <li><b>曼弗雷德</b><span>分别携带六种徽记完成1500命运点任务</span></li>
             </ol>
           </section>
@@ -315,20 +361,26 @@
               <div><b>深岩</b><span>优先大组合和单 1、5；剩 1～2 枚通常直接结算。</span></div>
               <div><b>聚响</b><span>暗金留到最后，先拿别的对子，再用复制点数冲连击。</span></div>
               <div><b>灵药</b><span>发光点数可选但不加分，按每颗75/100直伤计算。</span></div>
-              <div><b>共舞</b><span>三连就能计分；有顺子就别为了连击硬赌。</span></div>
+              <div><b>共舞</b><span>三连起算，三对和同点失效。223344 可拆成两组 234。</span></div>
               <div><b>热焰</b><span>最好只差1格进炽炎，下回合用6枚桌面吃投掷点数和加成。</span></div>
               <div><b>不夜</b><span>任务没做完也能赢，少的是局内标记收益。</span></div>
             </div>
           </section>
         </div>
         <section class="card source-card">
-          <div class="card-heading compact"><div><span class="section-kicker">DATA NOTE</span><h3>工具的计算边界</h3></div></div>
-          <p>计分依据本地两份笔记。聚响对子采用录像面板分值，可能含收藏品加成。共舞四连未填基础分时按 500 估算。重投建议根据分数和风险估算，未模拟对手策略。请按游戏内最终得分核对临界伤害。</p>
+          <div class="card-heading compact"><div><span class="section-kicker">FATE LEVEL</span><h3>玩家命运等级与挑战赛</h3></div></div>
+          <div class="table-scroll"><table class="risk-table">
+            <thead><tr><th>首战时我的等级</th><th>我的满血</th><th>徽记上限</th><th>收藏品槽</th><th>挑战赛对手</th><th>对手等级</th><th>每管生命 × 管数</th><th>特殊效果</th></tr></thead>
+            <tbody id="level-table"></tbody>
+          </table></div>
+          <p>命运徽记固定为 1 级，无特性。其余徽记首次击败对应选手后获得。重打时按自己的当前等级计算。对手等级按游戏右侧详情显示，曼弗雷德显示「？」。</p>
+          <p>数据来源：游戏录像、Nod Wiki、Tooltip.GG。普通对手血量可按实战修改。随机交换、重投减半请录入触发后的结果；装备额外收益和直伤换管顺序需对照游戏。聚响仍按录像面板估分。</p>
         </section>
       </section>
     </main>
-    <footer>方块对决·命运博弈助手 · 仅供个人游玩辅助 · 规则资料整理自本目录调研文件</footer>
+    <footer>方块对决·命运博弈助手 · 仅供个人游玩辅助 · 规则校准记录见 README.md</footer>
   </div>
+  <script src="./matches.js"></script>
   <script src="./rules.js"></script>
   <script src="./app.js"></script>
 </body>

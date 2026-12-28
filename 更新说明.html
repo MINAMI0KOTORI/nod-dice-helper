@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新说明 · 方块对决助手</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">方块对决 · 命运博弈助手　/　2026-12-28</p>
+        <h1>离线版更新说明</h1>
+        <p class="subtitle">解压整个压缩包，双击 index.html 即可使用。已在投掷建议中录入点数时，关闭本页即可回到原来的战局。</p>
+      </div>
+      <a class="ghost-button" href="./index.html">打开助手</a>
+    </header>
+
+    <section class="card">
+      <h2>命运等级和对手分开设置</h2>
+      <p>先按游戏左上角填写「我的命运等级」，再选择对手。切换对手或难度会重置血量和回合，保留你的等级。首次挑战可用「首战重置」，尚未获得的徽记会切回命运徽记。</p>
+      <p>例如，首次挑战艾莉盖特时，你是 1 级，对手详情显示 2 级。回头用 7 级重打时，你的基础满血仍为 6500。命运 4、6 级分别解锁第二、第三个收藏品槽，并提高徽记等级上限。</p>
+      <p class="small-callout">「路线与速查」列出了七场挑战赛的首战等级、对手等级、每管生命和特殊效果。</p>
+    </section>
+
+    <section class="card source-card">
+      <h2>按对手带入特殊效果</h2>
+      <p>收录 7 名挑战赛和 36 名常规赛对手，其中 21 名可选困难档。天气菜单包含 42 种特殊效果，另有「无特殊效果」。以下例子均使用命运徽记。</p>
+      <ul class="route-list">
+        <li><b>安布罗司 · 衡平·X</b><span>含 1 或 5 的组合基础分降低 20%，同组只扣一次。单 5 得 40 分。第二管结算时，本回合每选过一种点数再加 75 分。</span></li>
+        <li><b>威吉老妈 · 衡平·VI</b><span>投出的 5 变为 6。输入 556 按 666 计 600 分，重投空掷率也计入改点。</span></li>
+        <li><b>文森特·琼斯 · 倾覆·I</b><span>每次至少选两枚。输入 552，选两枚 5 后只剩一枚，重投必定空掷，建议直接结算。</span></li>
+        <li><b>塞维尼与贝拉克 · 丰饶·V / VII</b><span>塞维尼一战从 7 枚开始。对战贝拉克时，投掷最后一枚并触发连击可多得一枚，本回合最多 8 枚。</span></li>
+      </ul>
+    </section>
+
+    <section class="card source-card">
+      <h2>计分与终战</h2>
+      <ul class="route-list">
+        <li><b>共舞顺子</b><span>三至六连基础分依次为 600、750、900、1250。三对与同点失效，223344 仍可拆成两组 234。</span></li>
+        <li><b>连击、回血和反伤</b><span>全选后重投才触发连击。工具按基础满血限制回血量，分别提示选取自损和结算反伤可能造成的致命风险。</span></li>
+        <li><b>曼弗雷德 · 丰饶·XII</b><span>投掷建议和终战计算同步玩家等级与生命。前两回合扣除总分的 30%，扣除量向下取整。无额外伤害时，2571 分可打空 1800 生命。第二管起连击回血，第三管再叠加每回合第 4 掷的 300 分。</span></li>
+      </ul>
+      <p class="small-callout">聚响对子仍按录像面板估分。工具只计算当前血条，选取直伤打空血条时，请先确认游戏是否换管。随机交换方块、重投减半等效果请按实际结果录入。详细依据与估算范围见包内 README.md。</p>
+    </section>
+  </main>
+</body>
+</html>
